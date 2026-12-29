@@ -20,6 +20,22 @@ test("urgent and negative questions go to a person", () => {
   assert.equal(decide({ question, triage: { ...triage, sentiment: "negative" }, answer }).reply, "person");
 });
 
-test("a question with a listed word goes to a person", () => {
-  assert.equal(decide({ question: "What is your REFUND policy?", triage, answer }).reply, "person");
+test("an unsure answer goes to a person", () => {
+  assert.equal(decide({ question, triage, answer: { ...answer, confidence: "low" } }).reply, "person");
+});
+
+test("money and security phrases go to a person", () => {
+  for (const text of ["You CHARGED ME TWICE", "is this a scam?", "my account was hacked"]) {
+    assert.equal(decide({ question: text, triage, answer }).reply, "person", text);
+  }
+});
+
+test("an ordinary refund question gets the FAQ answer", () => {
+  assert.equal(decide({ question: "What is your refund policy?", triage, answer }).reply, "faq");
+});
+
+test("the first rule that applies gives the reason", () => {
+  const upset = { ...triage, urgency: "high", sentiment: "negative" };
+  assert.equal(decide({ question, triage: upset, answer: { ...answer, matched: false } }).reason, "no FAQ answers this");
+  assert.equal(decide({ question, triage: upset, answer }).reason, "the urgency is high");
 });

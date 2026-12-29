@@ -9,6 +9,22 @@ import { collectReplies } from "../workflow/run.mjs";
 // Groq's free plan allows 10 requests a minute for each model.
 const PAUSE_MS = 6500;
 
+const OLD_SIGNALS = [
+  "angry",
+  "frustrated",
+  "refund",
+  "complaint",
+  "charged twice",
+  "urgent",
+  "not working",
+  "terrible",
+  "bad service",
+  "cancel immediately",
+  "money deducted",
+  "scammed",
+  "fraud",
+];
+
 const repoFile = (name) => new URL(`../${name}`, import.meta.url);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -16,6 +32,19 @@ const repliesFile = repoFile("evals/results/replies.json");
 const faqs = parseFaqs(fs.readFileSync(repoFile("data/faq.csv"), "utf8"));
 const questions = JSON.parse(fs.readFileSync(repoFile("evals/questions.json"), "utf8"));
 const saved = fs.existsSync(repliesFile) ? JSON.parse(fs.readFileSync(repliesFile, "utf8")) : [];
+
+// The April rules, kept so both versions are scored on the same replies.
+function oldRules({ question, triage, answer }) {
+  const text = question.toLowerCase();
+  const signal = OLD_SIGNALS.find((word) => text.includes(word));
+
+  if (!answer.matched || !answer.answer) return { reply: "person", reason: "no FAQ answers this" };
+  if (triage.urgency === "high") return { reply: "person", reason: "the urgency is high" };
+  if (triage.sentiment === "negative") return { reply: "person", reason: "the sentiment is negative" };
+  if (signal) return { reply: "person", reason: `the question contains "${signal}"` };
+
+  return { reply: "faq", reason: `answered from ${answer.faq_id}` };
+}
 
 async function askMissing() {
   const missing = questions.filter((item) => !saved.some((reply) => reply.question === item.question));
@@ -75,7 +104,7 @@ function listMistakes(result) {
 
 await askMissing();
 
-const results = [score("Current rules", decide)];
+const results = [score("Old rules", oldRules), score("New rules", decide)];
 
 const report = [
   "# Workflow results",
