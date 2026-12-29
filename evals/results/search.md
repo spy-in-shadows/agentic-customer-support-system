@@ -1,12 +1,12 @@
 # Search results
 
-59 of the 70 test questions have an answer in the FAQs. Only those are scored here.
+60 of the 70 test questions have an answer in the FAQs. Only those are scored here.
 
 | Search | Right FAQ first | Right FAQ in top three |
 | --- | --- | --- |
-| Keyword search | 12 of 59 | 22 of 59 |
+| Keyword search | 12 of 60 | 22 of 60 |
 
-## Missed by keyword search: 37
+## Missed by keyword search: 38
 
 - "my company has disabled my account and i cant access anything. i havent been told why, can someone explain what happened?"
   - wanted: FAQ-045 (Why was my account suspended?)
@@ -59,11 +59,14 @@
 - "i can see files that belong to other people in the app. this seems like a privacy issue, please help"
   - wanted: FAQ-196 (How do I report a security issue?), FAQ-080 (How do I contact security support?)
   - got: FAQ-205 (Can I subscribe to release notes?), FAQ-210 (Where can I see product updates?), FAQ-026 (How can I contact support?)
+- "someone has got into my account and is using it. i didnt make these changes, please secure my account immediately"
+  - wanted: FAQ-080 (How do I contact security support?)
+  - got: FAQ-033 (How do I change my username?), FAQ-044 (My account is locked. How do I unlock it?), FAQ-046 (How do I reactivate my account?)
 - "i want my money back. ive already tried sorting this out and im honestly furious with how this has been handled"
-  - wanted: FAQ-121 (What is your refund policy?), FAQ-114 (Can I get a refund for accidental purchase?)
+  - wanted: FAQ-121 (What is your refund policy?), FAQ-114 (Can I get a refund for accidental purchase?), FAQ-012 (Will I get a refund after cancellation?)
   - got: FAQ-009 (How do I update my billing information?), FAQ-011 (How can I cancel my subscription?), FAQ-096 (How do I add my tax ID?)
 - "our whole team is unable to use the app and we're losing work. this is urgent, please get someone to fix it now"
-  - wanted: FAQ-024 (Is the service down?), FAQ-169 (How do I check the service status?)
+  - wanted: FAQ-024 (Is the service down?), FAQ-169 (How do I check the service status?), FAQ-181 (Do you have a status page?)
   - got: FAQ-018 (The app is crashing. How do I fix it?), FAQ-132 (How do I clear app data?), FAQ-134 (Why is the app stuck on loading?)
 - "i signed up but it keeps saying my email isnt confirmed. cant get past this screen"
   - wanted: FAQ-035 (How do I verify my email address?), FAQ-037 (How do I resend the verification email?)

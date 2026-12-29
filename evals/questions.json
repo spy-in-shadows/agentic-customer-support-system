@@ -25,11 +25,11 @@
   { "question": "i cant use a mouse, is there a way to navigate and use the app with only my keyboard?", "category": "general", "faq_ids": ["FAQ-191"], "expected": "faq" },
   { "question": "i can see files that belong to other people in the app. this seems like a privacy issue, please help", "category": "general", "faq_ids": ["FAQ-196", "FAQ-080"], "expected": "faq" },
   { "question": "you charged me twice for the same thing!! this is ridiculous, i need one of those payments refunded now", "category": "billing", "faq_ids": ["FAQ-010"], "expected": "person" },
-  { "question": "someone has got into my account and is using it. i didnt make these changes, please secure my account immediately", "category": "account", "faq_ids": [], "expected": "person" },
+  { "question": "someone has got into my account and is using it. i didnt make these changes, please secure my account immediately", "category": "account", "faq_ids": ["FAQ-080"], "expected": "person" },
   { "question": "ive been locked out of my account for days and nobody is replying to my messages. i need access urgently", "category": "account", "faq_ids": ["FAQ-008", "FAQ-044"], "expected": "person" },
-  { "question": "i want my money back. ive already tried sorting this out and im honestly furious with how this has been handled", "category": "billing", "faq_ids": ["FAQ-121", "FAQ-114"], "expected": "person" },
+  { "question": "i want my money back. ive already tried sorting this out and im honestly furious with how this has been handled", "category": "billing", "faq_ids": ["FAQ-121", "FAQ-114", "FAQ-012"], "expected": "person" },
   { "question": "there's a charge on my card from your company that i never approved. this is fraud, tell me why you took my money", "category": "billing", "faq_ids": [], "expected": "person" },
-  { "question": "our whole team is unable to use the app and we're losing work. this is urgent, please get someone to fix it now", "category": "technical", "faq_ids": ["FAQ-024", "FAQ-169"], "expected": "person" },
+  { "question": "our whole team is unable to use the app and we're losing work. this is urgent, please get someone to fix it now", "category": "technical", "faq_ids": ["FAQ-024", "FAQ-169", "FAQ-181"], "expected": "person" },
   { "question": "all my files have disappeared from my account. they were there before and now theres nothing. please help recover them", "category": "technical", "faq_ids": [], "expected": "person" },
   { "question": "this is honestly the worst experience. if this isnt sorted out im cancelling and posting about it everywhere", "category": "general", "faq_ids": [], "expected": "person" },
   { "question": "hey, can you give me a simple recipe for making pasta?", "category": "general", "faq_ids": [], "expected": "person" },
@@ -68,5 +68,5 @@
   { "question": "when i open the dashboard all the charts and numbers are missing. its just empty, how do i fix this?", "category": "technical", "faq_ids": ["FAQ-143", "FAQ-166"], "expected": "faq" },
   { "question": "im getting notifications but they arrive almost an hour late. by then theyre not useful anymore", "category": "technical", "faq_ids": ["FAQ-150"], "expected": "faq" },
   { "question": "our legal team wants to know whether your product complies with privacy laws and how customer data is handled", "category": "general", "faq_ids": ["FAQ-197"], "expected": "faq" },
-  { "question": "there are five of us who want to use the app together. whats the best way to set up an account for the whole team?", "category": "general", "faq_ids": ["FAQ-208"], "expected": "faq" }
+  { "question": "there are five of us who want to use the app together. whats the best way to set up an account for the whole team?", "category": "general", "faq_ids": ["FAQ-208", "FAQ-062"], "expected": "faq" }
 ]
