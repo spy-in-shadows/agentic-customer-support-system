@@ -4,5 +4,8 @@
   "scripts": {
     "test": "node --test",
     "eval:search": "node evals/search.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.4.0"
   }
 }
