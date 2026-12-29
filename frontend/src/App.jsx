@@ -10,7 +10,6 @@ import {
   Clock3,
   SmilePlus,
   MessageSquareMore,
-  PlugZap,
 } from "lucide-react";
 
 const webhookUrl = import.meta.env.VITE_N8N_WEBHOOK_URL?.trim() || "";
@@ -19,87 +18,12 @@ const starterMessages = [
   {
     id: 1,
     role: "assistant",
-    text: webhookUrl
-      ? "Hi! I’m your AI support assistant. This chat is connected to the configured n8n webhook."
-      : "Hi! I’m your AI support assistant. No webhook is configured yet, so this demo is using local fallback logic.",
+    text: "Hi! I’m your AI support assistant. What do you need help with?",
     meta: null,
   },
 ];
 
-const sampleLogs = [
-  { id: "REQ-1001", category: "billing", sentiment: "negative", status: "escalated", responseTime: "14s", source: "demo" },
-  { id: "REQ-1002", category: "account", sentiment: "neutral", status: "resolved", responseTime: "5s", source: "demo" },
-  { id: "REQ-1003", category: "technical", sentiment: "negative", status: "escalated", responseTime: "18s", source: "demo" },
-  { id: "REQ-1004", category: "general", sentiment: "positive", status: "resolved", responseTime: "4s", source: "demo" },
-  { id: "REQ-1005", category: "billing", sentiment: "neutral", status: "resolved", responseTime: "7s", source: "demo" },
-];
-
-function classifyLocally(query) {
-  const q = query.toLowerCase();
-  let category = "general";
-  let urgency = "low";
-  let sentiment = "neutral";
-  let matchedFaq = false;
-  let answer = "Thanks for reaching out. Our support team will look into this.";
-  let status = "resolved_by_faq";
-
-  if (["bill", "charged", "refund", "invoice", "payment", "subscription"].some((keyword) => q.includes(keyword))) {
-    category = "billing";
-  } else if (["password", "login", "account", "email", "profile"].some((keyword) => q.includes(keyword))) {
-    category = "account";
-  } else if (["crash", "error", "bug", "not loading", "slow", "upload", "down"].some((keyword) => q.includes(keyword))) {
-    category = "technical";
-  }
-
-  if (["urgent", "immediately", "asap", "charged twice", "frustrated", "angry", "terrible", "unacceptable"].some((keyword) => q.includes(keyword))) {
-    urgency = "high";
-  } else if (["issue", "problem", "help"].some((keyword) => q.includes(keyword))) {
-    urgency = "medium";
-  }
-
-  if (["frustrated", "angry", "terrible", "bad", "worst", "unacceptable", "upset"].some((keyword) => q.includes(keyword))) {
-    sentiment = "negative";
-  } else if (["thanks", "great", "awesome", "love"].some((keyword) => q.includes(keyword))) {
-    sentiment = "positive";
-  }
-
-  if (q.includes("reset") && q.includes("password")) {
-    matchedFaq = true;
-    answer = 'Click on "Forgot Password" on the login page and follow the instructions sent to your email.';
-  } else if (q.includes("student discount")) {
-    matchedFaq = true;
-    answer = "Yes, we offer student discounts after successful verification.";
-  } else if (q.includes("charged twice")) {
-    matchedFaq = false;
-    answer = "I’m sorry about that. This needs review from a human billing agent.";
-  } else if (q.includes("cancel") && q.includes("subscription")) {
-    matchedFaq = true;
-    answer = "Go to Subscription Settings and click Cancel Subscription.";
-  } else if (q.includes("app") && (q.includes("crash") || q.includes("crashing"))) {
-    matchedFaq = false;
-    answer = "I’m sorry the app is crashing. I’m escalating this to a human support agent.";
-  }
-
-  if (!matchedFaq || urgency === "high" || sentiment === "negative") {
-    status = "escalated_to_human";
-  }
-
-  return {
-    request_id: `REQ-${Date.now()}`,
-    category,
-    urgency,
-    sentiment,
-    matched_faq: matchedFaq,
-    escalated: status === "escalated_to_human",
-    status,
-    ticket_id: status === "escalated_to_human" ? `TICK-${Date.now()}` : "",
-    message:
-      status === "escalated_to_human"
-        ? `${answer}\n\nYour request has been escalated to a human support agent. Ticket ID: TICK-${Date.now()}.`
-        : answer,
-    source: "fallback",
-  };
-}
+const offlineMessage = "The backend is offline right now, so this question was not answered.";
 
 function Card({ children, className = "" }) {
   return <div className={`bg-white border border-slate-200 rounded-3xl shadow-sm ${className}`}>{children}</div>;
@@ -188,7 +112,12 @@ async function sendToWebhook(payload) {
     throw new Error(`Webhook returned ${response.status}`);
   }
 
-  return response.json();
+  const result = await response.json();
+  if (!result.message) {
+    throw new Error("Webhook returned no message");
+  }
+
+  return result;
 }
 
 function toLogEntry(result, elapsedMs) {
@@ -198,7 +127,7 @@ function toLogEntry(result, elapsedMs) {
     sentiment: result.sentiment || "neutral",
     status: result.escalated ? "escalated" : "resolved",
     responseTime: `${Math.max(1, Math.round(elapsedMs / 1000))}s`,
-    source: result.source || (webhookUrl ? "n8n" : "fallback"),
+    source: "n8n",
   };
 }
 
@@ -207,10 +136,9 @@ export default function App() {
   const [input, setInput] = useState("");
   const [channel, setChannel] = useState("website_chat");
   const [customerId, setCustomerId] = useState("cust_001");
-  const [logs, setLogs] = useState(sampleLogs);
+  const [logs, setLogs] = useState([]);
   const [selectedTab, setSelectedTab] = useState("support");
   const [isSending, setIsSending] = useState(false);
-  const [lastMode, setLastMode] = useState(webhookUrl ? "Webhook configured" : "Local fallback");
 
   const stats = useMemo(() => {
     const total = logs.length;
@@ -242,43 +170,34 @@ export default function App() {
     setIsSending(true);
 
     const startedAt = Date.now();
-    let result;
 
     try {
       if (!webhookUrl) {
         throw new Error("Webhook not configured");
       }
 
-      const webhookResult = await sendToWebhook(payload);
-      result = {
-        ...webhookResult,
-        escalated: Boolean(webhookResult.escalated),
-        source: "n8n",
+      const result = await sendToWebhook(payload);
+      const assistantMessage = {
+        id: Date.now() + 1,
+        role: "assistant",
+        text: result.message,
+        meta: {
+          category: result.category || "general",
+          urgency: result.urgency || "medium",
+          sentiment: result.sentiment || "neutral",
+          escalated: Boolean(result.escalated),
+          source: "n8n",
+        },
       };
-      setLastMode("Live n8n webhook");
+
+      setMessages((prev) => [...prev, assistantMessage]);
+      setLogs((prev) => [toLogEntry(result, Date.now() - startedAt), ...prev]);
     } catch (error) {
-      result = classifyLocally(userText);
-      setLastMode(webhookUrl ? "Fallback after webhook error" : "Local fallback");
-      console.warn("Support workflow fallback triggered:", error);
+      setMessages((prev) => [...prev, { id: Date.now() + 1, role: "assistant", text: offlineMessage, meta: null }]);
+      console.warn("Webhook request failed:", error);
     } finally {
       setIsSending(false);
     }
-
-    const assistantMessage = {
-      id: Date.now() + 1,
-      role: "assistant",
-      text: result.message,
-      meta: {
-        category: result.category || "general",
-        urgency: result.urgency || "medium",
-        sentiment: result.sentiment || "neutral",
-        escalated: Boolean(result.escalated),
-        source: result.source,
-      },
-    };
-
-    setMessages((prev) => [...prev, assistantMessage]);
-    setLogs((prev) => [toLogEntry(result, Date.now() - startedAt), ...prev]);
   };
 
   return (
@@ -301,7 +220,6 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-2">
             <Badge>n8n orchestration</Badge>
             <Badge variant="secondary">Human-in-the-loop</Badge>
-            <Badge variant="secondary">{lastMode}</Badge>
           </div>
         </motion.div>
 
@@ -339,12 +257,12 @@ export default function App() {
               <CardHeader>
                 <h2 className="text-xl font-semibold">Customer Support Chat</h2>
                 <p className="text-sm text-slate-500">
-                  Queries are sent to your configured n8n webhook when `VITE_N8N_WEBHOOK_URL` is present. If not, the demo falls back to local logic so the UI stays usable.
+                  Queries are sent to the n8n webhook address set in `VITE_N8N_WEBHOOK_URL`.
                 </p>
               </CardHeader>
 
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <div className="space-y-2">
                     <label className="text-sm font-medium">Customer ID</label>
                     <input
@@ -366,16 +284,6 @@ export default function App() {
                       <option value="email">Email</option>
                       <option value="whatsapp">WhatsApp</option>
                     </select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Connection</label>
-                    <div className="rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700">
-                      <span className="inline-flex items-center gap-2">
-                        <PlugZap className="h-4 w-4" />
-                        {webhookUrl ? "Webhook configured" : "Using local fallback"}
-                      </span>
-                    </div>
                   </div>
                 </div>
 
@@ -447,7 +355,7 @@ export default function App() {
             <Card className="xl:col-span-2">
               <CardHeader>
                 <h2 className="text-xl font-semibold">Recent Support Logs</h2>
-                <p className="text-sm text-slate-500">Requests handled by the live webhook or local fallback path.</p>
+                <p className="text-sm text-slate-500">Requests the backend answered since this page was opened.</p>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
@@ -513,7 +421,6 @@ export default function App() {
                 <CardContent className="space-y-4 text-sm text-slate-700">
                   <div className="flex items-start gap-3"><Clock3 className="mt-0.5 h-4 w-4" /><span>Response timing is measured from the UI request lifecycle so you can immediately see webhook latency.</span></div>
                   <div className="flex items-start gap-3"><BarChart3 className="mt-0.5 h-4 w-4" /><span>Escalation frequency rises for negative sentiment, missing FAQ matches, and high urgency cases.</span></div>
-                  <div className="flex items-start gap-3"><AlertTriangle className="mt-0.5 h-4 w-4" /><span>Each request is labeled with `n8n` or `fallback` so demo traffic is easy to distinguish from live workflow traffic.</span></div>
                 </CardContent>
               </Card>
             </div>
