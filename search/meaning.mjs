@@ -1,5 +1,5 @@
-// Placeholder until a cut-off is chosen from evals/results/search.md.
-export const MIN_MATCH = 0.4;
+// Chosen from the cut-off table in evals/results/search.md.
+export const MIN_MATCH = 0.45;
 
 // The vectors have length 1, so this sum is their cosine similarity.
 function similarity(a, b) {
