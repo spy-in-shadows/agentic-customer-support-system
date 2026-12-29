@@ -25,7 +25,7 @@ The result is a modular support pipeline that is easier to audit, tune, and exte
 - Grounded response generation using retrieved support knowledge
 - Human-in-the-loop escalation path with ticket generation
 - Google Sheets conversation logging
-- React demo UI connected to the live workflow
+- React demo UI that sends questions to the workflow's webhook
 - CSV-backed FAQ knowledge base with 210 support entries
 - Vector-RAG scaffold for future embeddings-based retrieval
 
@@ -61,7 +61,7 @@ Intake Classifier ---------> Sentiment Analyzer
          Logging + Analytics
 ```
 
-Additional architecture details are documented in [docs/architecture.md](/Users/krishnaverma/Desktop/agentic-customer-support-system/docs/architecture.md).
+Additional architecture details are documented in [docs/architecture.md](docs/architecture.md).
 
 ## Workflow Summary
 
@@ -128,12 +128,11 @@ The frontend reads `VITE_N8N_WEBHOOK_URL` and sends customer queries to the conf
 
 Import:
 
-- [flows/n8n-workflow-export.json](/Users/krishnaverma/Desktop/agentic-customer-support-system/flows/n8n-workflow-export.json)
-- [flows/flowise-chatflow-export.json](/Users/krishnaverma/Desktop/agentic-customer-support-system/flows/flowise-chatflow-export.json)
+- [flows/n8n-workflow-export.json](flows/n8n-workflow-export.json)
 
 For the n8n workflow:
 
-- the retrieval corpus in `Retrieve Support Knowledge` is aligned with [data/faq.csv](/Users/krishnaverma/Desktop/agentic-customer-support-system/data/faq.csv)
+- the retrieval corpus in `Retrieve Support Knowledge` is aligned with [data/faq.csv](data/faq.csv)
 - on n8n Cloud, create a variable named `GROQ_API_KEY` and reference it as `{{$vars.GROQ_API_KEY}}`
 - on self-hosted n8n, provide `GROQ_API_KEY` through the runtime environment
 - reconnect Google Sheets credentials before enabling logging
@@ -149,20 +148,18 @@ streamlit run dashboard/app.py
 
 ## Deployment
 
-### Active Backend
+### Backend Status
 
-The current live webhook backend is:
+No backend is running. The n8n Cloud instance that served the webhook is gone, and its address returns 404.
 
-```text
-https://spy-in-shadows.app.n8n.cloud/webhook/agentic-customer-support
-```
+Groq switched off `llama-3.3-70b-versatile` in August 2026. The workflow in [flows/](flows/) is the April 2026 version and still calls that model, so it needs a different model before it can run again.
 
 ### Frontend Deployment
 
 Deploy the `frontend/` directory to Netlify or Vercel and set:
 
 ```env
-VITE_N8N_WEBHOOK_URL=https://spy-in-shadows.app.n8n.cloud/webhook/agentic-customer-support
+VITE_N8N_WEBHOOK_URL=https://your-n8n-host/webhook/agentic-customer-support
 ```
 
 ### n8n Cloud Variables
@@ -179,22 +176,22 @@ Bearer {{$vars.GROQ_API_KEY}}
 
 ## Data and Retrieval
 
-The system currently uses a lightweight retrieval layer driven by the support corpus in [data/faq.csv](/Users/krishnaverma/Desktop/agentic-customer-support-system/data/faq.csv), which contains 210 curated FAQ entries across:
+The system currently uses a lightweight retrieval layer driven by the support corpus in [data/faq.csv](data/faq.csv), which contains 210 curated FAQ entries across:
 
 - account
 - billing
 - technical
 - general
 
-For a more advanced semantic retrieval setup, see [docs/vector-rag.md](/Users/krishnaverma/Desktop/agentic-customer-support-system/docs/vector-rag.md).
+For a more advanced semantic retrieval setup, see [docs/vector-rag.md](docs/vector-rag.md).
 
 ## Documentation
 
-- [Architecture](/Users/krishnaverma/Desktop/agentic-customer-support-system/docs/architecture.md)
-- [Prompt Templates](/Users/krishnaverma/Desktop/agentic-customer-support-system/docs/prompts.md)
-- [API Specification](/Users/krishnaverma/Desktop/agentic-customer-support-system/docs/api-spec.md)
-- [Test Cases](/Users/krishnaverma/Desktop/agentic-customer-support-system/docs/test-cases.md)
-- [Vector RAG Upgrade](/Users/krishnaverma/Desktop/agentic-customer-support-system/docs/vector-rag.md)
+- [Architecture](docs/architecture.md)
+- [Prompt Templates](docs/prompts.md)
+- [API Specification](docs/api-spec.md)
+- [Test Cases](docs/test-cases.md)
+- [Vector RAG Upgrade](docs/vector-rag.md)
 
 ## Operational Notes
 
@@ -214,7 +211,6 @@ For a more advanced semantic retrieval setup, see [docs/vector-rag.md](/Users/kr
 
 - Repository: [spy-in-shadows/agentic-customer-support-system](https://github.com/spy-in-shadows/agentic-customer-support-system)
 - Frontend: [agentic-customer-support-system.netlify.app](https://agentic-customer-support-system.netlify.app/)
-- Backend webhook: [spy-in-shadows.app.n8n.cloud](https://spy-in-shadows.app.n8n.cloud/webhook/agentic-customer-support)
 
 ## License
 

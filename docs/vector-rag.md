@@ -20,17 +20,17 @@ Upgrade the current lightweight retrieval layer into a true embedding-based retr
 
 ## Files Added
 
-- [supabase_schema.sql](/Users/krishnaverma/Desktop/agentic-customer-support-system/vector_rag/supabase_schema.sql)
-- [faq_documents.jsonl](/Users/krishnaverma/Desktop/agentic-customer-support-system/vector_rag/faq_documents.jsonl)
-- [ingest_vector_kb.mjs](/Users/krishnaverma/Desktop/agentic-customer-support-system/scripts/ingest_vector_kb.mjs)
+- [supabase_schema.sql](../vector_rag/supabase_schema.sql)
+- [faq_documents.jsonl](../vector_rag/faq_documents.jsonl)
+- [ingest_vector_kb.mjs](../scripts/ingest_vector_kb.mjs)
 
-The current repo keeps the vector bootstrap files synced with [faq.csv](/Users/krishnaverma/Desktop/agentic-customer-support-system/data/faq.csv), which now contains 210 FAQ entries across account, billing, technical, and general support categories.
+The current repo keeps the vector bootstrap files synced with [faq.csv](../data/faq.csv), which now contains 210 FAQ entries across account, billing, technical, and general support categories.
 
 ## Step 1: Create the Vector Table
 
 Run the SQL in your Supabase SQL editor:
 
-- [supabase_schema.sql](/Users/krishnaverma/Desktop/agentic-customer-support-system/vector_rag/supabase_schema.sql)
+- [supabase_schema.sql](../vector_rag/supabase_schema.sql)
 
 This creates:
 - `support_knowledge`
@@ -57,7 +57,7 @@ node scripts/ingest_vector_kb.mjs
 ```
 
 This script:
-- reads [faq.csv](/Users/krishnaverma/Desktop/agentic-customer-support-system/data/faq.csv)
+- reads [faq.csv](../data/faq.csv)
 - converts each row into a support document
 - generates embeddings
 - upserts documents into Supabase
