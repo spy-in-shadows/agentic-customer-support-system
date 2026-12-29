@@ -2,7 +2,7 @@
 
 An AI-assisted customer support workflow that classifies incoming requests, analyzes sentiment, retrieves grounded support knowledge, and routes unresolved or high-risk issues to a human escalation path.
 
-The system combines a React frontend, an `n8n` orchestration workflow, retrieval-augmented response generation, Google Sheets logging, and optional vector-RAG scaffolding for semantic search upgrades.
+The system combines a React frontend, an `n8n` orchestration workflow, retrieval-augmented response generation, and Google Sheets logging.
 
 ## Overview
 
@@ -27,7 +27,6 @@ The result is a modular support pipeline that is easier to audit, tune, and exte
 - Google Sheets conversation logging
 - React demo UI that sends questions to the workflow's webhook
 - CSV-backed FAQ knowledge base with 210 support entries
-- Vector-RAG scaffold for future embeddings-based retrieval
 
 ## Architecture
 
@@ -87,19 +86,12 @@ Additional architecture details are documented in [docs/architecture.md](docs/ar
 │   ├── api-spec.md
 │   ├── architecture.md
 │   ├── prompts.md
-│   ├── test-cases.md
-│   └── vector-rag.md
+│   └── test-cases.md
 ├── flows/
-│   ├── flowise-chatflow-export.json
 │   └── n8n-workflow-export.json
-├── frontend/
-│   ├── src/
-│   └── .env.example
-├── scripts/
-│   └── ingest_vector_kb.mjs
-└── vector_rag/
-    ├── faq_documents.jsonl
-    └── supabase_schema.sql
+└── frontend/
+    ├── src/
+    └── .env.example
 ```
 
 ## Stack
@@ -109,7 +101,6 @@ Additional architecture details are documented in [docs/architecture.md](docs/ar
 - React + Vite for the support console
 - Google Sheets for conversation logging
 - CSV knowledge base for lightweight retrieval
-- Supabase + embeddings scaffold for vector-RAG expansion
 
 ## Getting Started
 
@@ -183,15 +174,12 @@ The system currently uses a lightweight retrieval layer driven by the support co
 - technical
 - general
 
-For a more advanced semantic retrieval setup, see [docs/vector-rag.md](docs/vector-rag.md).
-
 ## Documentation
 
 - [Architecture](docs/architecture.md)
 - [Prompt Templates](docs/prompts.md)
 - [API Specification](docs/api-spec.md)
 - [Test Cases](docs/test-cases.md)
-- [Vector RAG Upgrade](docs/vector-rag.md)
 
 ## Operational Notes
 

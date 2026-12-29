@@ -127,7 +127,7 @@ Outputs:
 
 ### 7. Orchestration Layer
 
-The orchestration layer in `n8n` or `Flowise` coordinates all agents and business rules.
+The orchestration layer in `n8n` coordinates all agents and business rules.
 
 Main responsibilities:
 - trigger the right agents in sequence or parallel

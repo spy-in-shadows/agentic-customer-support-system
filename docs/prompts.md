@@ -1,6 +1,6 @@
 # Prompt Templates
 
-These templates are intentionally concise and structured so they can be pasted into `Flowise`, `n8n`, or any LLM wrapper with minimal adaptation.
+These templates are intentionally concise and structured so they can be pasted into `n8n` or any LLM wrapper with minimal adaptation.
 
 ## 1. Intake Classifier Agent
 
