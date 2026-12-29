@@ -2,6 +2,7 @@
   "name": "agentic-customer-support-system",
   "private": true,
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "eval:search": "node evals/search.mjs"
   }
 }
