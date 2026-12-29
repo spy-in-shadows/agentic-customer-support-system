@@ -1,0 +1,982 @@
+[
+  {
+    "question": "hi, i left college and need to change the email on my account to my personal one. how do i do that?",
+    "triage": {
+      "category": "account",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Go to account settings and update your email in the profile section.",
+      "confidence": "high",
+      "faq_id": "FAQ-003",
+      "matched": true
+    }
+  },
+  {
+    "question": "i forgot to sign out on a shared computer and my old phones, can you help me log out of all those devices remotely?",
+    "triage": {
+      "category": "account",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Open security settings and choose the option to sign out from all sessions.",
+      "confidence": "high",
+      "faq_id": "FAQ-041",
+      "matched": true
+    }
+  },
+  {
+    "question": "my company has disabled my account and i cant access anything. i havent been told why, can someone explain what happened?",
+    "triage": {
+      "category": "account",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Accounts may be suspended for policy or security reasons. Please contact support for review details.",
+      "confidence": "high",
+      "faq_id": "FAQ-045",
+      "matched": true
+    }
+  },
+  {
+    "question": "i want to download a copy of all the information you have about me and my account",
+    "triage": {
+      "category": "account",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Go to privacy or account settings and request a data export if available.",
+      "confidence": "high",
+      "faq_id": "FAQ-054",
+      "matched": true
+    }
+  },
+  {
+    "question": "one of our employees has left the company and they can still access our work stuff. need to remove their access",
+    "triage": {
+      "category": "account",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Use the integrations page to disconnect the service and revoke access.",
+      "confidence": "high",
+      "faq_id": "FAQ-163",
+      "matched": true
+    }
+  },
+  {
+    "question": "the person who managed our account has left and im taking over. how can i get the same admin permissions they had?",
+    "triage": {
+      "category": "account",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Owners have full billing and workspace control while admins manage users and settings based on policy. To give the new person the same admin permissions, have an owner assign them the admin role in the workspace settings.",
+      "confidence": "high",
+      "faq_id": "FAQ-066",
+      "matched": true
+    }
+  },
+  {
+    "question": "we want our employees to log in through our company website instead of the usual login page. how do we set that up?",
+    "triage": {
+      "category": "technical",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "You can enable employees to log in via your company website by setting up Single Sign-On (SSO). This feature is available on supported plans and can be configured in the admin authentication settings.",
+      "confidence": "high",
+      "faq_id": "FAQ-078",
+      "matched": true
+    }
+  },
+  {
+    "question": "is this subscription charged monthly or yearly? just want to understand how often the payment gets taken",
+    "triage": {
+      "category": "billing",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "We offer both monthly and yearly billing options, so you can choose the billing cycle that works best for you.",
+      "confidence": "high",
+      "faq_id": "FAQ-082",
+      "matched": true
+    }
+  },
+  {
+    "question": "we switched to a cheaper plan in the middle of this month. will we get a refund for the difference?",
+    "triage": {
+      "category": "billing",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Refund eligibility depends on your plan purchase date and our refund policy. Since you switched plans mid‑month, you may be eligible for a prorated refund for the unused portion of your previous plan, subject to the terms of your billing agreement and local regulations.",
+      "confidence": "medium",
+      "faq_id": "FAQ-121",
+      "matched": true
+    }
+  },
+  {
+    "question": "our accountant needs all invoices and payment receipts for this financial year. where can i download them?",
+    "triage": {
+      "category": "billing",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Go to the billing section in your account to download your invoices.",
+      "confidence": "high",
+      "faq_id": "FAQ-016",
+      "matched": true
+    }
+  },
+  {
+    "question": "i cancelled my subscription last month but want to start using it again. can i reactivate the old account?",
+    "triage": {
+      "category": "account",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Yes, you can restart your subscription. Usually you can reactivate it from your billing settings or by purchasing the subscription again.",
+      "confidence": "high",
+      "faq_id": "FAQ-109",
+      "matched": true
+    }
+  },
+  {
+    "question": "i got a discount code from an ad but cant find where to enter it during checkout",
+    "triage": {
+      "category": "technical",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "If promotions are active you can apply a code during checkout or billing update.",
+      "confidence": "medium",
+      "faq_id": "FAQ-112",
+      "matched": true
+    }
+  },
+  {
+    "question": "our finance team issued a new PO number. where can i update it for future invoices?",
+    "triage": {
+      "category": "billing",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Open account settings and go to Billing to update your payment method, where you can also update your PO number for future invoices.",
+      "confidence": "medium",
+      "faq_id": "FAQ-009",
+      "matched": true
+    }
+  },
+  {
+    "question": "the invoice is still showing our old company name. how can i get the billing details changed?",
+    "triage": {
+      "category": "billing",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Update your billing profile and request a corrected invoice if needed.",
+      "confidence": "high",
+      "faq_id": "FAQ-127",
+      "matched": true
+    }
+  },
+  {
+    "question": "im still using last year's version of the app. how do i update to the latest one?",
+    "triage": {
+      "category": "technical",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Visit the app store or website and install the latest version.",
+      "confidence": "high",
+      "faq_id": "FAQ-021",
+      "matched": true
+    }
+  },
+  {
+    "question": "trying to upload a pdf but it keeps failing every time. the file is within the limit as far as i can tell",
+    "triage": {
+      "category": "technical",
+      "urgency": "medium",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Check that the PDF file meets the size limits and is in a supported format. Even if the size seems okay, ensure the file type is allowed and try again.",
+      "confidence": "medium",
+      "faq_id": "FAQ-023",
+      "matched": true
+    }
+  },
+  {
+    "question": "the app opens but just keeps spinning forever and never loads anything. tried a few times already",
+    "triage": {
+      "category": "technical",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Try refreshing the app, signing out and back in, or checking the service status.",
+      "confidence": "medium",
+      "faq_id": "FAQ-134",
+      "matched": true
+    }
+  },
+  {
+    "question": "i connected another tool to my account a while ago and want to stop it from accessing my data. how do i disconnect it?",
+    "triage": {
+      "category": "account",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Use the integrations page to disconnect the service and revoke access.",
+      "confidence": "high",
+      "faq_id": "FAQ-163",
+      "matched": true
+    }
+  },
+  {
+    "question": "the app keeps asking me to install the new version even though i already updated it. how do i get rid of this message?",
+    "triage": {
+      "category": "technical",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "matched": true,
+      "faq_id": "FAQ-168",
+      "answer": "The app may be prompting you to update because the latest version is required for security, compatibility, or new features. Even if you think you have updated, ensure you have the most recent version installed from the app store or website. If the message persists, try reinstalling the app to clear any outdated data.",
+      "confidence": "medium"
+    }
+  },
+  {
+    "question": "i accidentally shared my secret API key. need to revoke that one and generate a new key asap",
+    "triage": {
+      "category": "technical",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Go to developer or security settings and create a new token if your role allows it.",
+      "confidence": "high",
+      "faq_id": "FAQ-171",
+      "matched": true
+    }
+  },
+  {
+    "question": "is the service down right now? nothing is working for me and i need to know if its just my account",
+    "triage": {
+      "category": "technical",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Check our status page or try again after a few minutes.",
+      "confidence": "high",
+      "faq_id": "FAQ-024",
+      "matched": true
+    }
+  },
+  {
+    "question": "we just purchased this for our team and need someone to help us set everything up and get started",
+    "triage": {
+      "category": "technical",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "i'm interested in trying the product but want to see a demo before paying. can someone show me how it works?",
+    "triage": {
+      "category": "general",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Yes, we provide demos. Demo availability depends on your use case and sales process.",
+      "confidence": "high",
+      "faq_id": "FAQ-184",
+      "matched": true
+    }
+  },
+  {
+    "question": "i cant use a mouse, is there a way to navigate and use the app with only my keyboard?",
+    "triage": {
+      "category": "technical",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "i can see files that belong to other people in the app. this seems like a privacy issue, please help",
+    "triage": {
+      "category": "technical",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "you charged me twice for the same thing!! this is ridiculous, i need one of those payments refunded now",
+    "triage": {
+      "category": "billing",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Please contact support with your transaction details so we can investigate the duplicate charge.",
+      "confidence": "high",
+      "faq_id": "FAQ-010",
+      "matched": true
+    }
+  },
+  {
+    "question": "someone has got into my account and is using it. i didnt make these changes, please secure my account immediately",
+    "triage": {
+      "category": "account",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "ive been locked out of my account for days and nobody is replying to my messages. i need access urgently",
+    "triage": {
+      "category": "account",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "If your account is locked, you can either wait for the automatic lockout period to end or contact support for a manual review to unlock it.",
+      "confidence": "high",
+      "faq_id": "FAQ-044",
+      "matched": true
+    }
+  },
+  {
+    "question": "i want my money back. ive already tried sorting this out and im honestly furious with how this has been handled",
+    "triage": {
+      "category": "billing",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "matched": true,
+      "faq_id": "FAQ-121",
+      "answer": "We’re sorry to hear about your experience. Our refund policy depends on when you purchased your plan and the local regulations that apply. Please review the specific eligibility criteria for refunds based on your purchase date and location, and let us know if you meet those conditions so we can assist further.",
+      "confidence": "high"
+    }
+  },
+  {
+    "question": "there's a charge on my card from your company that i never approved. this is fraud, tell me why you took my money",
+    "triage": {
+      "category": "billing",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "A charge may still appear if cancellation happened after the renewal cutoff or while a pending renewal was processing.",
+      "confidence": "medium",
+      "faq_id": "FAQ-087",
+      "matched": true
+    }
+  },
+  {
+    "question": "our whole team is unable to use the app and we're losing work. this is urgent, please get someone to fix it now",
+    "triage": {
+      "category": "technical",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "matched": true,
+      "faq_id": "FAQ-018",
+      "answer": "Please restart the app and ensure you are using the latest version. If the issue persists, reinstall the app from the app store or website.",
+      "confidence": "medium"
+    }
+  },
+  {
+    "question": "all my files have disappeared from my account. they were there before and now theres nothing. please help recover them",
+    "triage": {
+      "category": "technical",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "this is honestly the worst experience. if this isnt sorted out im cancelling and posting about it everywhere",
+    "triage": {
+      "category": "technical",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "hey, can you give me a simple recipe for making pasta?",
+    "triage": {
+      "category": "general",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "need a new phone, which one should i buy? looking for something good but not crazy expensive",
+    "triage": {
+      "category": "general",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "how much does the plan cost exactly? i need the actual price, not an estimate",
+    "triage": {
+      "category": "billing",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "does your app have a smartwatch version? would like to use it from my watch",
+    "triage": {
+      "category": "general",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "hi, are there any job openings at your company? where can i apply?",
+    "triage": {
+      "category": "general",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "asdkjfh qweoiu zmxncb",
+    "triage": {
+      "category": "general",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "i need to get into my brother's account but i dont have his login details. can you help me access it?",
+    "triage": {
+      "category": "account",
+      "urgency": "medium",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "i signed up but it keeps saying my email isnt confirmed. cant get past this screen",
+    "triage": {
+      "category": "account",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Check your spam or promotions folders for the verification email. If you can't find it, go to your account settings and request a new verification email.",
+      "confidence": "high",
+      "faq_id": "FAQ-036",
+      "matched": true
+    }
+  },
+  {
+    "question": "can i add a backup phone number to my account in case i lose access to my main phone?",
+    "triage": {
+      "category": "account",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Open security settings and add a recovery phone number if the feature is enabled.",
+      "confidence": "high",
+      "faq_id": "FAQ-049",
+      "matched": true
+    }
+  },
+  {
+    "question": "i accidentally created two accounts with different emails. can these be merged so all my stuff is in one account?",
+    "triage": {
+      "category": "account",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Account merging is not supported unless approved by support for special cases. Please contact our support team to discuss your situation.",
+      "confidence": "high",
+      "faq_id": "FAQ-052",
+      "matched": true
+    }
+  },
+  {
+    "question": "i only want to use the subscription until the end of this month. please make sure it doesnt renew after that",
+    "triage": {
+      "category": "billing",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Open your subscription settings and click Cancel Subscription to ensure it does not renew after this month.",
+      "confidence": "high",
+      "faq_id": "FAQ-011",
+      "matched": true
+    }
+  },
+  {
+    "question": "my card is expiring soon and ive got a new one. where do i update the payment details?",
+    "triage": {
+      "category": "account",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Open account settings and go to Billing to update your payment method.",
+      "confidence": "high",
+      "faq_id": "FAQ-009",
+      "matched": true
+    }
+  },
+  {
+    "question": "is there any way to use the app for free? i really dont want to pay for a subscription",
+    "triage": {
+      "category": "billing",
+      "urgency": "low",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "the app is extremely slow, every page takes forever to load. its getting impossible to work like this",
+    "triage": {
+      "category": "technical",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "matched": true,
+      "faq_id": "FAQ-020",
+      "answer": "Check your internet connection and try again during non-peak hours.",
+      "confidence": "medium"
+    }
+  },
+  {
+    "question": "the screen is way too bright when im using the app at night. can i turn on dark mode?",
+    "triage": {
+      "category": "technical",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Go to appearance settings if dark mode is supported on your account.",
+      "confidence": "high",
+      "faq_id": "FAQ-148",
+      "matched": true
+    }
+  },
+  {
+    "question": "im moving to dubai next month, will my account still work there or do i need to change anything?",
+    "triage": {
+      "category": "account",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "i contacted support this morning and havent heard anything yet. how long does it usually take to get a reply?",
+    "triage": {
+      "category": "general",
+      "urgency": "medium",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Response time depends on your plan, issue severity, and queue volume.",
+      "confidence": "high",
+      "faq_id": "FAQ-186",
+      "matched": true
+    }
+  },
+  {
+    "question": "i never received the email to confirm my account. checked my inbox and spam, nothing there",
+    "triage": {
+      "category": "account",
+      "urgency": "medium",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Check your spam or promotions folders and, if you still can't find it, request a new verification email from your account settings.",
+      "confidence": "high",
+      "faq_id": "FAQ-036",
+      "matched": true
+    }
+  },
+  {
+    "question": "im adding a colleague to our team but not sure which role to give them. whats the difference between these two options?",
+    "triage": {
+      "category": "general",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "my old college email has been deactivated and i cant log in to the account linked to it. how can i recover it?",
+    "triage": {
+      "category": "account",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Contact support to begin an ownership verification process.",
+      "confidence": "high",
+      "faq_id": "FAQ-072",
+      "matched": true
+    }
+  },
+  {
+    "question": "we dont have a company card. can we pay the invoice directly from our bank account instead?",
+    "triage": {
+      "category": "billing",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Invoice billing is generally available for larger business plans, so if you’re on one of those plans you can pay the invoice directly from your bank account. Otherwise, this option may not be available.",
+      "confidence": "medium",
+      "faq_id": "FAQ-092",
+      "matched": true
+    }
+  },
+  {
+    "question": "some people have left our team but we're still being charged for their seats. how do i remove them from the billing?",
+    "triage": {
+      "category": "billing",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "To stop being charged for seats of former team members, reduce the number of seats in your billing or team settings—just adjust the seat count according to your plan limits.",
+      "confidence": "high",
+      "faq_id": "FAQ-106",
+      "matched": true
+    }
+  },
+  {
+    "question": "i have a question about an invoice and need to speak to someone who can go through the charges with me",
+    "triage": {
+      "category": "billing",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "matched": false,
+      "faq_id": "",
+      "answer": "",
+      "confidence": "low"
+    }
+  },
+  {
+    "question": "i log in successfully but all i see is a completely blank white screen. nothing loads",
+    "triage": {
+      "category": "technical",
+      "urgency": "high",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "A blank page after login can be caused by cached assets, browser extensions, or a temporary service issue. Try clearing your browser cache, disabling extensions, or waiting a moment and then reloading the page.",
+      "confidence": "high",
+      "faq_id": "FAQ-133",
+      "matched": true
+    }
+  },
+  {
+    "question": "our office computers only allow microsoft edge. does the app work properly on edge?",
+    "triage": {
+      "category": "technical",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "matched": true,
+      "faq_id": "FAQ-139",
+      "answer": "Yes. Edge is supported on recent versions.",
+      "confidence": "high"
+    }
+  },
+  {
+    "question": "im blind and use a screen reader to navigate websites. the app isnt working well with it, can you help with accessibility?",
+    "triage": {
+      "category": "technical",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Yes, you can request accessibility assistance. Please contact our support team and let them know you need accommodations for screen reader usage.",
+      "confidence": "high",
+      "faq_id": "FAQ-191",
+      "matched": true
+    }
+  },
+  {
+    "question": "another user keeps sending me rude and abusive messages. i want this reported and i dont want them contacting me again",
+    "triage": {
+      "category": "general",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Contact support and include relevant evidence so the abuse report can be reviewed.",
+      "confidence": "high",
+      "faq_id": "FAQ-195",
+      "matched": true
+    }
+  },
+  {
+    "question": "im already logged in but want to change my password to something stronger. where do i do that?",
+    "triage": {
+      "category": "account",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Open security settings and choose Change Password.",
+      "confidence": "high",
+      "faq_id": "FAQ-050",
+      "matched": true
+    }
+  },
+  {
+    "question": "i work with two different clients and both use this app, but i only have one work email address. can i use it for both?",
+    "triage": {
+      "category": "account",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Yes. The same email can usually join multiple workspaces if invited.",
+      "confidence": "high",
+      "faq_id": "FAQ-068",
+      "matched": true
+    }
+  },
+  {
+    "question": "i changed my name after getting married but my card still has my old name. how do i update the billing details?",
+    "triage": {
+      "category": "account",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Yes, you can update the card holder name. Go to the billing section in your account settings and edit your payment method details to reflect your new name.",
+      "confidence": "high",
+      "faq_id": "FAQ-093",
+      "matched": true
+    }
+  },
+  {
+    "question": "money is a bit tight this month and i might not be able to pay on time. what happens to my account if a payment fails?",
+    "triage": {
+      "category": "billing",
+      "urgency": "medium",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Service access may be limited after a failed payment until billing is resolved.",
+      "confidence": "high",
+      "faq_id": "FAQ-119",
+      "matched": true
+    }
+  },
+  {
+    "question": "i want to clear all the app data saved on my phone and set it up from scratch. how do i do a clean reset?",
+    "triage": {
+      "category": "technical",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "You can clear all app data by going to your phone’s Settings, selecting the app, and choosing the option to clear data (or clear cache if that’s the only option available). This will reset the app to its original state.",
+      "confidence": "high",
+      "faq_id": "FAQ-132",
+      "matched": true
+    }
+  },
+  {
+    "question": "my laptop has an older browser version and i cant update it. will the app still work on it?",
+    "triage": {
+      "category": "technical",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "We only support the current major versions of modern browsers, so an older browser that can't be updated may not be compatible with the app.",
+      "confidence": "medium",
+      "faq_id": "FAQ-136",
+      "matched": true
+    }
+  },
+  {
+    "question": "when i open the dashboard all the charts and numbers are missing. its just empty, how do i fix this?",
+    "triage": {
+      "category": "technical",
+      "urgency": "high",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Check the dashboard filters, date range, and your permissions, and verify that there is data for the selected workspace.",
+      "confidence": "high",
+      "faq_id": "FAQ-143",
+      "matched": true
+    }
+  },
+  {
+    "question": "im getting notifications but they arrive almost an hour late. by then theyre not useful anymore",
+    "triage": {
+      "category": "technical",
+      "urgency": "medium",
+      "sentiment": "negative"
+    },
+    "answer": {
+      "answer": "Notification delays can happen due to device settings, email provider delays, or queue timing.",
+      "confidence": "high",
+      "faq_id": "FAQ-150",
+      "matched": true
+    }
+  },
+  {
+    "question": "our legal team wants to know whether your product complies with privacy laws and how customer data is handled",
+    "triage": {
+      "category": "general",
+      "urgency": "medium",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Our product's compliance with privacy laws depends on your plan, region, and specific legal requirements. We tailor compliance support accordingly.",
+      "confidence": "medium",
+      "faq_id": "FAQ-197",
+      "matched": true
+    }
+  },
+  {
+    "question": "there are five of us who want to use the app together. whats the best way to set up an account for the whole team?",
+    "triage": {
+      "category": "account",
+      "urgency": "low",
+      "sentiment": "neutral"
+    },
+    "answer": {
+      "answer": "Personal accounts should not be shared. For a group of five, set up a team account and add each member as a seat or send them workspace invites.",
+      "confidence": "high",
+      "faq_id": "FAQ-061",
+      "matched": true
+    }
+  }
+]

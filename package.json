@@ -4,6 +4,7 @@
   "scripts": {
     "test": "node --test",
     "eval:search": "node evals/search.mjs",
+    "eval:workflow": "node --env-file=.env evals/workflow.mjs",
     "ask": "node --env-file=.env workflow/ask.mjs"
   },
   "dependencies": {
