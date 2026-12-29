@@ -1,0 +1,7 @@
+{
+  "name": "agentic-customer-support-system",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}
