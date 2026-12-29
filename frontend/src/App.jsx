@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Send,
@@ -6,24 +6,23 @@ import {
   User,
   AlertTriangle,
   CheckCircle2,
-  BarChart3,
-  Clock3,
-  SmilePlus,
+  ArrowLeftRight,
   MessageSquareMore,
 } from "lucide-react";
 
-const webhookUrl = import.meta.env.VITE_N8N_WEBHOOK_URL?.trim() || "";
+const examples = ["how do i turn on 2fa", "my coupon isn't applying", "how do i cook biryani"];
 
 const starterMessages = [
   {
     id: 1,
     role: "assistant",
-    text: "Hi! I’m your AI support assistant. What do you need help with?",
+    text: "Hi! Ask a support question in your own words.",
     meta: null,
   },
 ];
 
-const offlineMessage = "The backend is offline right now, so this question was not answered.";
+const handOverMessage = "No FAQ is close enough to this question, so it would go to a person.";
+const loadErrorMessage = "The search could not be loaded. Check your connection and try again.";
 
 function Card({ children, className = "" }) {
   return <div className={`bg-white border border-slate-200 rounded-3xl shadow-sm ${className}`}>{children}</div>;
@@ -79,122 +78,77 @@ function MessageBubble({ message }) {
       >
         <div className="mb-2 flex items-center gap-2 text-xs opacity-80">
           {isUser ? <User className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
-          <span>{isUser ? "Customer" : "Support AI"}</span>
+          <span>{isUser ? "Customer" : "FAQ search"}</span>
         </div>
         <p className="whitespace-pre-wrap text-sm leading-6">{message.text}</p>
 
         {message.meta && (
           <div className="mt-3 flex flex-wrap gap-2">
-            <Badge variant="secondary">{message.meta.category}</Badge>
-            <Badge variant="secondary">{message.meta.urgency}</Badge>
-            <Badge variant="secondary">{message.meta.sentiment}</Badge>
-            <Badge variant={message.meta.escalated ? "destructive" : "default"}>
-              {message.meta.escalated ? "Escalated" : "Resolved"}
+            <Badge variant="secondary">{message.meta.id}</Badge>
+            <Badge variant="secondary">Match {message.meta.score.toFixed(2)}</Badge>
+            <Badge variant={message.meta.answered ? "default" : "destructive"}>
+              {message.meta.answered ? "Answered" : "Sent to a person"}
             </Badge>
-            {message.meta.source && <Badge variant="secondary">{message.meta.source}</Badge>}
           </div>
+        )}
+        {message.meta && message.meta.keywordId !== message.meta.id && (
+          <p className="mt-2 text-xs text-slate-500">Keyword search would have picked: {message.meta.keywordQuestion}</p>
         )}
       </div>
     </div>
   );
 }
 
-async function sendToWebhook(payload) {
-  const response = await fetch(webhookUrl, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Webhook returned ${response.status}`);
-  }
-
-  const result = await response.json();
-  if (!result.message) {
-    throw new Error("Webhook returned no message");
-  }
-
-  return result;
-}
-
-function toLogEntry(result, elapsedMs) {
-  return {
-    id: result.request_id || `REQ-${Date.now()}`,
-    category: result.category || "general",
-    sentiment: result.sentiment || "neutral",
-    status: result.escalated ? "escalated" : "resolved",
-    responseTime: `${Math.max(1, Math.round(elapsedMs / 1000))}s`,
-    source: "n8n",
-  };
-}
-
 export default function App() {
   const [messages, setMessages] = useState(starterMessages);
   const [input, setInput] = useState("");
-  const [channel, setChannel] = useState("website_chat");
-  const [customerId, setCustomerId] = useState("cust_001");
   const [logs, setLogs] = useState([]);
   const [selectedTab, setSelectedTab] = useState("support");
   const [isSending, setIsSending] = useState(false);
 
+  const chatRef = useRef(null);
+
+  useEffect(() => {
+    chatRef.current?.scrollTo({ top: chatRef.current.scrollHeight });
+  }, [messages]);
+
   const stats = useMemo(() => {
     const total = logs.length;
-    const escalated = logs.filter((log) => log.status === "escalated").length;
-    const resolved = total - escalated;
-    const negative = logs.filter((log) => log.sentiment === "negative").length;
-    return { total, escalated, resolved, negative };
+    const answered = logs.filter((log) => log.answered).length;
+    const changed = logs.filter((log) => log.keywordId !== log.id).length;
+    return { total, answered, handedOver: total - answered, changed };
   }, [logs]);
 
+  const addMessage = (role, text, meta = null) => {
+    setMessages((prev) => [...prev, { id: prev.length + 1, role, text, meta }]);
+  };
+
   const sendMessage = async () => {
-    if (!input.trim() || isSending) return;
+    const question = input.trim();
+    if (!question || isSending) return;
 
-    const userText = input.trim();
-    const userMessage = {
-      id: Date.now(),
-      role: "user",
-      text: userText,
-      meta: null,
-    };
-
-    const payload = {
-      customer_id: customerId || "anonymous",
-      channel,
-      query: userText,
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
+    addMessage("user", question);
     setInput("");
     setIsSending(true);
 
-    const startedAt = Date.now();
-
     try {
-      if (!webhookUrl) {
-        throw new Error("Webhook not configured");
-      }
-
-      const result = await sendToWebhook(payload);
-      const assistantMessage = {
-        id: Date.now() + 1,
-        role: "assistant",
-        text: result.message,
-        meta: {
-          category: result.category || "general",
-          urgency: result.urgency || "medium",
-          sentiment: result.sentiment || "neutral",
-          escalated: Boolean(result.escalated),
-          source: "n8n",
-        },
+      const { findAnswer } = await import("./findAnswer.js");
+      const { best, keywordPick, answered } = await findAnswer(question);
+      const result = {
+        question,
+        id: best.id,
+        score: best.score,
+        category: best.category,
+        answered,
+        keywordId: keywordPick.id,
+        keywordQuestion: keywordPick.question,
       };
 
-      setMessages((prev) => [...prev, assistantMessage]);
-      setLogs((prev) => [toLogEntry(result, Date.now() - startedAt), ...prev]);
+      addMessage("assistant", answered ? best.answer : handOverMessage, result);
+      setLogs((prev) => [result, ...prev]);
     } catch (error) {
-      setMessages((prev) => [...prev, { id: Date.now() + 1, role: "assistant", text: offlineMessage, meta: null }]);
-      console.warn("Webhook request failed:", error);
+      console.warn("Search failed:", error);
+      addMessage("assistant", loadErrorMessage);
     } finally {
       setIsSending(false);
     }
@@ -213,21 +167,21 @@ export default function App() {
             <p className="text-sm font-medium text-slate-500">AI Workflow Project</p>
             <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Agentic Customer Support System</h1>
             <p className="mt-2 max-w-3xl text-slate-600">
-              Multi-agent support workflow with intake classification, FAQ response, sentiment analysis, escalation handling, and analytics.
+              Ask a question in your own words. The page finds the closest of 210 FAQs by meaning, or says that the question would go to a person.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Badge>n8n orchestration</Badge>
-            <Badge variant="secondary">Human-in-the-loop</Badge>
+            <Badge>Runs in your browser</Badge>
+            <Badge variant="secondary">No backend</Badge>
           </div>
         </motion.div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <StatCard title="Total Queries" value={stats.total} icon={MessageSquareMore} hint="Logged support interactions" />
-          <StatCard title="FAQ Resolved" value={stats.resolved} icon={CheckCircle2} hint="Auto-resolved by workflow" />
-          <StatCard title="Escalations" value={stats.escalated} icon={AlertTriangle} hint="Sent to human support" />
-          <StatCard title="Negative Sentiment" value={stats.negative} icon={SmilePlus} hint="Flagged frustrated customers" />
+          <StatCard title="Questions" value={stats.total} icon={MessageSquareMore} hint="Asked since this page was opened" />
+          <StatCard title="Answered" value={stats.answered} icon={CheckCircle2} hint="A close FAQ was found" />
+          <StatCard title="Sent to a person" value={stats.handedOver} icon={AlertTriangle} hint="No FAQ was close enough" />
+          <StatCard title="Different pick" value={stats.changed} icon={ArrowLeftRight} hint="Keyword search picked another FAQ" />
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -257,37 +211,12 @@ export default function App() {
               <CardHeader>
                 <h2 className="text-xl font-semibold">Customer Support Chat</h2>
                 <p className="text-sm text-slate-500">
-                  Queries are sent to the n8n webhook address set in `VITE_N8N_WEBHOOK_URL`.
+                  The first question downloads about 30 MB, so it takes longer than the rest.
                 </p>
               </CardHeader>
 
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Customer ID</label>
-                    <input
-                      value={customerId}
-                      onChange={(event) => setCustomerId(event.target.value)}
-                      placeholder="cust_001"
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2 outline-none focus:ring-2 focus:ring-slate-300"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Channel</label>
-                    <select
-                      value={channel}
-                      onChange={(event) => setChannel(event.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 outline-none focus:ring-2 focus:ring-slate-300"
-                    >
-                      <option value="website_chat">Website Chat</option>
-                      <option value="email">Email</option>
-                      <option value="whatsapp">WhatsApp</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="h-[420px] space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-100 p-4">
+                <div ref={chatRef} className="h-[420px] space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-100 p-4">
                   {messages.map((message) => (
                     <MessageBubble key={message.id} message={message} />
                   ))}
@@ -297,23 +226,19 @@ export default function App() {
                   <textarea
                     value={input}
                     onChange={(event) => setInput(event.target.value)}
-                    placeholder="Type a support query like: How do I reset my password?"
+                    placeholder="Type a support question"
                     className="min-h-[110px] w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-slate-300"
                   />
                   <div className="flex flex-wrap gap-2">
                     <button onClick={sendMessage} className="inline-flex items-center rounded-2xl bg-slate-900 px-5 py-2.5 text-white hover:bg-slate-800">
                       <Send className="mr-2 h-4 w-4" />
-                      {isSending ? "Sending..." : "Send Query"}
+                      {isSending ? "Searching..." : "Ask"}
                     </button>
-                    <button onClick={() => setInput("How do I reset my password?")} className="rounded-2xl border border-slate-200 bg-white px-4 py-2 hover:bg-slate-50">
-                      Password Reset
-                    </button>
-                    <button onClick={() => setInput("Do you offer student discounts?")} className="rounded-2xl border border-slate-200 bg-white px-4 py-2 hover:bg-slate-50">
-                      Student Discount
-                    </button>
-                    <button onClick={() => setInput("Your app keeps crashing and I am very upset.")} className="rounded-2xl border border-slate-200 bg-white px-4 py-2 hover:bg-slate-50">
-                      App Crash
-                    </button>
+                    {examples.map((example) => (
+                      <button key={example} onClick={() => setInput(example)} className="rounded-2xl border border-slate-200 bg-white px-4 py-2 hover:bg-slate-50">
+                        {example}
+                      </button>
+                    ))}
                   </div>
                 </div>
               </CardContent>
@@ -322,28 +247,12 @@ export default function App() {
             <div className="space-y-6">
               <Card>
                 <CardHeader>
-                  <h2 className="text-xl font-semibold">Webhook Payload</h2>
-                  <p className="text-sm text-slate-500">This is the request shape sent from the UI to n8n.</p>
-                </CardHeader>
-                <CardContent>
-                  <pre className="overflow-x-auto rounded-2xl bg-slate-950 p-4 text-xs leading-6 text-slate-100">{`{
-  "customer_id": "${customerId}",
-  "channel": "${channel}",
-  "query": "${input || "How do I reset my password?"}"
-}`}</pre>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <h2 className="text-xl font-semibold">Agent Roles</h2>
-                  <p className="text-sm text-slate-500">Specialized agents used in the workflow.</p>
+                  <h2 className="text-xl font-semibold">What runs here</h2>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm text-slate-700">
-                  <div className="rounded-2xl border p-3"><span className="font-medium">Intake Classifier:</span> categorizes query and urgency.</div>
-                  <div className="rounded-2xl border p-3"><span className="font-medium">Sentiment Analyzer:</span> detects customer mood.</div>
-                  <div className="rounded-2xl border p-3"><span className="font-medium">FAQ Responder:</span> answers known support questions.</div>
-                  <div className="rounded-2xl border p-3"><span className="font-medium">Escalation Handler:</span> routes sensitive cases to humans.</div>
+                  <div className="rounded-2xl border p-3">This page runs only the search step of the workflow, inside your browser.</div>
+                  <div className="rounded-2xl border p-3">The replies are the FAQ answers. No language model writes them.</div>
+                  <div className="rounded-2xl border p-3">Nobody receives the questions marked "Sent to a person". The label shows what the search would do.</div>
                 </CardContent>
               </Card>
             </div>
@@ -354,33 +263,29 @@ export default function App() {
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
             <Card className="xl:col-span-2">
               <CardHeader>
-                <h2 className="text-xl font-semibold">Recent Support Logs</h2>
-                <p className="text-sm text-slate-500">Requests the backend answered since this page was opened.</p>
+                <h2 className="text-xl font-semibold">Questions Asked</h2>
+                <p className="text-sm text-slate-500">Questions since this page was opened.</p>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b text-left text-slate-500">
-                        <th className="py-3 pr-4">Request ID</th>
-                        <th className="py-3 pr-4">Category</th>
-                        <th className="py-3 pr-4">Sentiment</th>
-                        <th className="py-3 pr-4">Status</th>
-                        <th className="py-3 pr-4">Source</th>
-                        <th className="py-3 pr-4">Response Time</th>
+                        <th className="py-3 pr-4">Question</th>
+                        <th className="py-3 pr-4">Closest FAQ</th>
+                        <th className="py-3 pr-4">Match</th>
+                        <th className="py-3 pr-4">Result</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {logs.map((log) => (
-                        <tr key={log.id} className="border-b last:border-0">
-                          <td className="py-3 pr-4 font-medium">{log.id}</td>
-                          <td className="py-3 pr-4 capitalize">{log.category}</td>
-                          <td className="py-3 pr-4 capitalize">{log.sentiment}</td>
+                      {logs.map((log, index) => (
+                        <tr key={logs.length - index} className="border-b last:border-0">
+                          <td className="py-3 pr-4 font-medium">{log.question}</td>
+                          <td className="py-3 pr-4">{log.id}</td>
+                          <td className="py-3 pr-4">{log.score.toFixed(2)}</td>
                           <td className="py-3 pr-4">
-                            <Badge variant={log.status === "escalated" ? "destructive" : "default"}>{log.status}</Badge>
+                            <Badge variant={log.answered ? "default" : "destructive"}>{log.answered ? "Answered" : "Sent to a person"}</Badge>
                           </td>
-                          <td className="py-3 pr-4">{log.source}</td>
-                          <td className="py-3 pr-4">{log.responseTime}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -413,16 +318,6 @@ export default function App() {
                   })}
                 </CardContent>
               </Card>
-
-              <Card>
-                <CardHeader>
-                  <h2 className="text-xl font-semibold">Operational Highlights</h2>
-                </CardHeader>
-                <CardContent className="space-y-4 text-sm text-slate-700">
-                  <div className="flex items-start gap-3"><Clock3 className="mt-0.5 h-4 w-4" /><span>Response timing is measured from the UI request lifecycle so you can immediately see webhook latency.</span></div>
-                  <div className="flex items-start gap-3"><BarChart3 className="mt-0.5 h-4 w-4" /><span>Escalation frequency rises for negative sentiment, missing FAQ matches, and high urgency cases.</span></div>
-                </CardContent>
-              </Card>
             </div>
           </div>
         )}
@@ -431,7 +326,7 @@ export default function App() {
           <Card>
             <CardHeader>
               <h2 className="text-xl font-semibold">Workflow Architecture</h2>
-              <p className="text-sm text-slate-500">The UI now targets the exported n8n orchestration workflow via a configurable webhook URL.</p>
+              <p className="text-sm text-slate-500">The April 2026 workflow, built on n8n. It is no longer running.</p>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
@@ -457,7 +352,7 @@ export default function App() {
 
               <div className="mt-6 rounded-2xl border bg-slate-100 p-5">
                 <p className="text-sm leading-7 text-slate-700">
-                  The frontend posts each support query to n8n through a webhook. n8n normalizes the payload, runs classification and sentiment analysis, checks the FAQ matcher, decides whether to escalate, then returns the customer response while logging the interaction separately.
+                  The page sent each question to n8n through a webhook. n8n set the category, urgency and mood, searched the FAQs, wrote an answer, and decided whether a person should take over. This page now runs only the FAQ search, which compares meaning instead of counting shared words.
                 </p>
               </div>
             </CardContent>

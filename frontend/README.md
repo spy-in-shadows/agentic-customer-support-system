@@ -1,23 +1,6 @@
-# Frontend Setup
+# Demo page
 
-This frontend supports two execution paths:
-
-- live mode: sends customer queries to an n8n webhook
-- fallback mode: uses local demo logic if no webhook is configured or if the webhook fails
-
-## Configure the Webhook
-
-Create a local env file:
-
-```bash
-cp .env.example .env
-```
-
-Set the webhook URL:
-
-```bash
-VITE_N8N_WEBHOOK_URL=http://localhost:5678/webhook/agentic-customer-support
-```
+This page answers questions with the FAQ search from `../search`, inside the visitor's browser. There is no backend and no language model: the replies are the answers in `../data/faq.csv`.
 
 ## Run
 
@@ -28,5 +11,6 @@ npm run dev
 
 ## Notes
 
-- The support console labels each response as `n8n`, `fallback`, or `demo`.
-- Styling is provided directly through `src/index.css`, so the UI does not depend on a working Tailwind build pipeline.
+- The first question downloads about 30 MB for the search. The browser keeps the model after that.
+- `npm run build` writes the site to `dist/`. It needs `../search` and `../data`.
+- Tailwind does not run here. The utility classes are written by hand in `src/index.css`.

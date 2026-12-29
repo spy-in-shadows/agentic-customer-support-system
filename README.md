@@ -25,7 +25,7 @@ The result is a modular support pipeline that is easier to audit, tune, and exte
 - Grounded response generation using retrieved support knowledge
 - Human-in-the-loop escalation path with ticket generation
 - Google Sheets conversation logging
-- React demo UI that sends questions to the workflow's webhook
+- React demo page that searches the FAQs by meaning in the visitor's browser
 - CSV-backed FAQ knowledge base with 210 support entries
 
 ## Architecture
@@ -90,8 +90,7 @@ Additional architecture details are documented in [docs/architecture.md](docs/ar
 ├── flows/
 │   └── n8n-workflow-export.json
 └── frontend/
-    ├── src/
-    └── .env.example
+    └── src/
 ```
 
 ## Stack
@@ -109,11 +108,10 @@ Additional architecture details are documented in [docs/architecture.md](docs/ar
 ```bash
 cd frontend
 npm install
-cp .env.example .env
 npm run dev
 ```
 
-The frontend reads `VITE_N8N_WEBHOOK_URL` and sends customer queries to the configured workflow endpoint.
+The page runs only the search step and needs no backend. The first question downloads the search model.
 
 ### 2. n8n Workflow
 
@@ -147,11 +145,7 @@ Groq switched off `llama-3.3-70b-versatile` in August 2026. The workflow in [flo
 
 ### Frontend Deployment
 
-Deploy the `frontend/` directory to Netlify or Vercel and set:
-
-```env
-VITE_N8N_WEBHOOK_URL=https://your-n8n-host/webhook/agentic-customer-support
-```
+Run `npm run build` in `frontend/` and publish `frontend/dist`. The build also reads `search/` and `data/`, so it needs the whole repository.
 
 ### n8n Cloud Variables
 
