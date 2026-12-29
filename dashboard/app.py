@@ -5,7 +5,7 @@ import streamlit as st
 st.set_page_config(page_title="Support Analytics Dashboard", page_icon="📊", layout="wide")
 
 st.title("Agentic Customer Support Dashboard")
-st.caption("Demo analytics view for the multi-agent support workflow")
+st.caption("Demo analytics view with sample data")
 
 sample_logs = pd.DataFrame(
     [

@@ -326,16 +326,14 @@ export default function App() {
           <Card>
             <CardHeader>
               <h2 className="text-xl font-semibold">Workflow Architecture</h2>
-              <p className="text-sm text-slate-500">The April 2026 workflow, built on n8n. It is no longer running.</p>
+              <p className="text-sm text-slate-500">The full workflow makes two model calls and applies a set of rules. This page runs only the search.</p>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 {[
-                  "Webhook Input",
-                  "Classifier + Sentiment",
-                  "FAQ Match",
-                  "Escalation Decision",
-                  "Respond + Log",
+                  "Sort the question and search the FAQs",
+                  "Answer from the FAQs found",
+                  "Rules: FAQ answer or a person",
                 ].map((step, index) => (
                   <motion.div
                     key={step}
@@ -352,7 +350,7 @@ export default function App() {
 
               <div className="mt-6 rounded-2xl border bg-slate-100 p-5">
                 <p className="text-sm leading-7 text-slate-700">
-                  The page sent each question to n8n through a webhook. n8n set the category, urgency and mood, searched the FAQs, wrote an answer, and decided whether a person should take over. This page now runs only the FAQ search, which compares meaning instead of counting shared words.
+                  One model call sets the category, urgency and mood while the search finds the three closest FAQs. A second call writes an answer using only those FAQs. The rules then send that answer to the customer, or the question to a person. The first version, from April 2026, ran on n8n and is no longer online.
                 </p>
               </div>
             </CardContent>

@@ -1,207 +1,57 @@
-# Architecture Overview
+# Architecture
 
-## Goal
-
-The system automates first-contact customer support by combining multiple specialized AI agents under a shared orchestration layer. Each agent performs one focused responsibility so the workflow remains modular, explainable, and easier to tune.
-
-## High-Level Flow
+The December 2026 version is a set of small Node files. It makes two model calls and then applies a set of rules.
 
 ```text
-Customer Query
-    |
-    v
-Webhook Intake
-    |
-    v
-Intake Classifier ---------> Sentiment Analyzer
-    |                            |
-    +------------+---------------+
-                 |
-                 v
-      Knowledge Retrieval
-             |
-             v
-     Grounded FAQ Responder
-             |
-             v
-      Orchestration Decision
-        /                \
-       /                  \
-      v                    v
- FAQ Response       Escalation Handler
-         |                    |
-         +----------+---------+
-                    |
-                    v
-         Logging + Analytics Dashboard
+Question
+   |
+   +--> Sort it: category, urgency, mood        (workflow/triage.mjs)
+   |
+   +--> Search the FAQs by meaning              (search/meaning.mjs)
+   |        |
+   |        v
+   |    Answer from the FAQs found              (workflow/answer.mjs)
+   |        |
+   v        v
+   Rules: FAQ answer or a person                (workflow/decide.mjs)
 ```
 
-## Components
+Sorting and searching start at the same time, because neither needs the other's result. `workflow/run.mjs` joins the steps.
 
-### 1. Webhook Intake Layer
+## Sorting
 
-Receives support queries from external channels such as:
-- website chat widget
-- email parser
-- CRM form submission
-- WhatsApp or messaging integrations
+`triageQuestion` sends the question to `openai/gpt-oss-20b` on Groq. The reply has a category (billing, technical, account or general), an urgency (low, medium or high) and a sentiment (positive, neutral or negative).
 
-Responsibilities:
-- validate request payload
-- attach metadata like channel and timestamp
-- pass normalized input into the orchestration layer
+## Search
 
-### 2. Intake Classifier Agent
+`search/embed.mjs` turns text into 384 numbers with the model `Xenova/all-MiniLM-L6-v2`, which runs on the machine and needs no key. `search/meaning.mjs` compares the question with all 210 FAQ questions by cosine similarity and returns the three closest. Matches below `MIN_MATCH` are dropped before the answer step. The cut-off was chosen from the table in [evals/results/search.md](../evals/results/search.md).
 
-Purpose:
-- determine the primary support category
-- estimate urgency
+`search/keyword.mjs` is the April search, which counts shared words. It is kept for comparison.
 
-Typical outputs:
-- `category`: billing, technical, account, general
-- `urgency`: low, medium, high
-- `reason`: short explanation for downstream agents
+## Answer
 
-This agent should be optimized for structured outputs rather than long-form text.
+`answerFromFaqs` sends the question and the FAQs that were found to `openai/gpt-oss-120b`. The reply says whether an FAQ matched, which one, the answer text and a confidence. The reply format only allows the IDs of the FAQs that were sent, so the model can't name any other. If no FAQ was close enough, the model is not called.
 
-### 3. Sentiment Analyzer Agent
+## Rules
 
-Purpose:
-- identify whether the customer tone is positive, neutral, or negative
-- detect signals of frustration, anger, confusion, or urgency
+`decide` checks these in order and sends the question to a person at the first one that applies:
 
-Typical outputs:
-- `sentiment`: positive, neutral, negative
-- `risk_flag`: true or false
-- `confidence`: model confidence estimate
+1. No FAQ answers it.
+2. The model's confidence is low.
+3. The urgency is high.
+4. The sentiment is negative.
+5. It contains a phrase about a double charge, fraud or a stolen account. The list is in `workflow/decide.mjs`.
 
-Negative sentiment does not always require escalation, but it should influence routing rules.
+Otherwise the customer gets the FAQ answer.
 
-### 4. Retrieval Layer
+## Model settings
 
-Purpose:
-- retrieve the most relevant support knowledge for the incoming query
-- narrow the context before answer generation
+Both model names are in `workflow/model.mjs` and can be changed with the environment variables `TRIAGE_MODEL` and `ANSWER_MODEL`. When Groq returns 429, `askModel` waits for the time Groq gives and tries again. It stops if that is more than 60 seconds.
 
-In this project, retrieval is implemented as a lightweight in-workflow knowledge search over support documents. The top-scoring documents are passed into the grounded responder.
+## Demo page
 
-Typical outputs:
-- `retrieval_context`
-- `retrieval_top_score`
-- `retrieval_has_candidate`
+The page in `frontend/` runs only the search step, in the visitor's browser. It uses the same files in `search/` and shows the FAQ's own answer. No language model is called.
 
-### 5. Grounded FAQ Responder Agent
+## April 2026 version
 
-Purpose:
-- answer repetitive, low-risk queries only from retrieved support knowledge
-
-FAQ resolution is appropriate when:
-- the retriever finds relevant context
-- the grounded responder confirms the context safely answers the query
-- the issue is not sensitive or high urgency
-- no policy exception is triggered
-
-This agent returns:
-- the response text
-- the matched FAQ identifier
-- confidence score
-- rationale for grounded matching
-
-### 6. Escalation Handler Agent
-
-Purpose:
-- route unresolved or risky cases to a human support queue
-
-Escalation conditions may include:
-- negative sentiment
-- high urgency
-- failed FAQ match
-- repeated customer complaint
-- refund, account lockout, or payment dispute
-
-Outputs:
-- human-readable ticket summary
-- recommended queue or department
-- escalation priority
-- customer-facing holding response
-
-### 7. Orchestration Layer
-
-The orchestration layer in `n8n` coordinates all agents and business rules.
-
-Main responsibilities:
-- trigger the right agents in sequence or parallel
-- merge structured outputs
-- decide whether to auto-resolve or escalate
-- call external systems such as CRMs, spreadsheets, or ticketing tools
-- log results for analytics
-
-## Suggested Decision Logic
-
-Auto-resolve when all conditions are true:
-- retrieval returns relevant support context
-- grounded FAQ confidence is above threshold
-- urgency is not high
-- sentiment is not strongly negative
-- query does not involve protected or sensitive actions
-
-Escalate when any of these conditions are true:
-- no grounded FAQ answer
-- sentiment is negative and confidence is high
-- urgency is high
-- request involves refunds, payment disputes, legal issues, or account compromise
-
-## Data Flow
-
-Input payload:
-- customer identifier
-- source channel
-- raw query
-- timestamp
-
-Derived fields:
-- topic category
-- urgency
-- sentiment
-- retrieved context
-- matched FAQ
-- escalation decision
-- final response
-- ticket identifier
-
-## Human-in-the-Loop Design
-
-Human handoff is essential for:
-- emotional or sensitive customer conversations
-- unresolved technical failures
-- billing or refund disputes
-- low-confidence model outputs
-
-The escalation summary should include:
-- original customer message
-- category and urgency
-- sentiment assessment
-- suggested next action
-- any retrieval or FAQ attempt already made
-
-## Logging and Analytics
-
-Every interaction should be logged with:
-- request id
-- customer id
-- channel
-- category
-- urgency
-- sentiment
-- final status
-- response time
-- escalation flag
-
-These logs power the dashboard metrics described in the README.
-
-## Mapping to Project Milestones
-
-- Milestone 1: role design, prompt design, workflow diagram, FAQ base
-- Milestone 2: intake classifier, FAQ responder, webhook input
-- Milestone 3: sentiment analyzer, escalation logic, logging
-- Milestone 4: dashboard, test coverage, demo and documentation
+[flows/n8n-workflow-export.json](../flows/n8n-workflow-export.json) is the original n8n workflow. It made three model calls with Llama 3.3, used the keyword search, and wrote each conversation to a Google Sheet. The December version has no webhook and no log.

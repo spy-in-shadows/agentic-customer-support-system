@@ -1,186 +1,84 @@
 # Agentic Customer Support System
 
-An AI-assisted customer support workflow that classifies incoming requests, analyzes sentiment, retrieves grounded support knowledge, and routes unresolved or high-risk issues to a human escalation path.
+This project answers customer support questions from a list of 210 FAQs. It finds the FAQs closest in meaning to the question, and a language model writes a reply using only those. Urgent, upset or unanswerable questions go to a person instead.
 
-The system combines a React frontend, an `n8n` orchestration workflow, retrieval-augmented response generation, and Google Sheets logging.
+Live page: [agentic-customer-support-system.netlify.app](https://agentic-customer-support-system.netlify.app/). It runs only the search step, inside your browser, and shows the FAQ's own answer.
 
-## Overview
+## How a question moves through it
 
-This repository is designed around a practical support operations use case:
+1. Two things start at the same time. One model call sets the category, urgency and mood, while the search finds the three FAQs closest in meaning.
+2. A second model call writes an answer from the FAQs found, or says that none of them fits. If no FAQ is close enough, this call is skipped.
+3. A set of rules decides who replies. The question goes to a person if no FAQ answers it, the model's confidence is low, the urgency is high, the mood is negative, or it mentions a double charge, fraud or a stolen account.
 
-- accept customer queries from a webhook-powered interface
-- classify topic and urgency
-- analyze customer sentiment
-- retrieve relevant support knowledge
-- generate grounded FAQ-style responses when safe
-- escalate unresolved or sensitive cases with structured context
-- log interactions for reporting and analytics
+More detail: [architecture](docs/architecture.md) and [prompts](docs/prompts.md).
 
-The result is a modular support pipeline that is easier to audit, tune, and extend than a single general-purpose chatbot.
+## Results
 
-## Key Capabilities
+The test set has 70 questions, written by Krishna Verma and friends. Each one is marked with the FAQs that answer it, if any, and whether it should get an FAQ answer or a person.
 
-- Multi-agent workflow for classification, sentiment analysis, retrieval, response generation, and escalation
-- Webhook-based intake for website chat or other external systems
-- Grounded response generation using retrieved support knowledge
-- Human-in-the-loop escalation path with ticket generation
-- Google Sheets conversation logging
-- React demo page that searches the FAQs by meaning in the visitor's browser
-- CSV-backed FAQ knowledge base with 210 support entries
+### Search
 
-## Architecture
+60 of the 70 questions have an answer in the FAQs. Only those are scored here.
 
-```text
-Customer Query
-    |
-    v
-Webhook Intake
-    |
-    v
-Intake Classifier ---------> Sentiment Analyzer
-    |                            |
-    +------------+---------------+
-                 |
-                 v
-      Knowledge Retrieval
-             |
-             v
-     Grounded FAQ Responder
-             |
-             v
-      Orchestration Decision
-        /                \
-       /                  \
-      v                    v
- FAQ Response       Escalation Handler
-         |                    |
-         +----------+---------+
-                    |
-                    v
-         Logging + Analytics
-```
+| Search | Right FAQ first | Right FAQ in top three |
+| --- | --- | --- |
+| Keyword search | 12 of 60 | 22 of 60 |
+| Keyword search without filler words | 28 of 60 | 37 of 60 |
+| Search by meaning | 40 of 60 | 48 of 60 |
 
-Additional architecture details are documented in [docs/architecture.md](docs/architecture.md).
+Both keyword searches are given the right category. The search by meaning is not.
 
-## Workflow Summary
+### Full workflow
 
-1. A customer submits a support query through the frontend or any webhook-compatible source.
-2. The `Webhook` and `Normalize Input` nodes standardize the payload.
-3. The intake classifier assigns a category and urgency.
-4. The sentiment analyzer labels the interaction as positive, neutral, or negative.
-5. The retrieval layer selects the most relevant support knowledge from the FAQ corpus.
-6. The grounded responder generates a structured answer only from the retrieved context.
-7. Escalation logic decides whether the query is safe to auto-resolve or should be routed to a human.
-8. The workflow returns a customer-facing response and logs the interaction.
+All 70 questions, sorted by `openai/gpt-oss-20b` and answered by `openai/gpt-oss-120b`. Both sets of rules were scored on the same saved replies.
 
-## Repository Structure
+| Rules | Right decisions | Answered but needed a person | Sent to a person although an FAQ answers it | Answered from the right FAQ |
+| --- | --- | --- | --- | --- |
+| Old rules | 46 of 70 | 0 | 24 | 26 of 31 |
+| New rules | 47 of 70 | 0 | 23 | 26 of 32 |
 
-```text
-.
-├── dashboard/
-│   └── app.py
-├── data/
-│   ├── faq.csv
-│   └── sample_queries.json
-├── docs/
-│   ├── api-spec.md
-│   ├── architecture.md
-│   ├── prompts.md
-│   └── test-cases.md
-├── flows/
-│   └── n8n-workflow-export.json
-└── frontend/
-    └── src/
-```
+The category was right for 54 of 70 questions.
 
-## Stack
+The full lists of mistakes are in [search.md](evals/results/search.md) and [workflow.md](evals/results/workflow.md).
 
-- `n8n` for orchestration
-- Groq API for classification, sentiment analysis, and grounded response generation
-- React + Vite for the support console
-- Google Sheets for conversation logging
-- CSV knowledge base for lightweight retrieval
+## What it gets wrong
 
-## Getting Started
+- **It hands over too much.** 23 questions that an FAQ answers still go to a person, 11 of them because the model called them urgent. "when i open the dashboard all the charts and numbers are missing" is one.
+- **The new rules barely helped.** They changed one decision: "we switched to a cheaper plan in the middle of this month. will we get a refund for the difference?" is now answered, but from the refund policy and not from the FAQ about downgrades.
+- **It picks a neighbouring FAQ.** "can we pay the invoice directly from our bank account instead?" was answered from the FAQ about paying by invoice, not the one about bank transfers.
+- **The search misses links that need a step of reasoning.** "im moving to dubai next month, will my account still work there" did not find "Can I use your service internationally?".
 
-### 1. Frontend
+The test set is small, so a difference of one or two questions means little. The search cut-off was chosen on the same questions that are reported here, which makes the results a little optimistic. The model's replies were collected once, and another run could differ. The search in the browser gives slightly different match scores from the one in Node, so the live page can differ from the table.
+
+## How to run it
+
+You need Node 20.19 or newer.
 
 ```bash
-cd frontend
 npm install
-npm run dev
+npm test
+npm run eval:search
 ```
 
-The page runs only the search step and needs no backend. The first question downloads the search model.
-
-### 2. n8n Workflow
-
-Import:
-
-- [flows/n8n-workflow-export.json](flows/n8n-workflow-export.json)
-
-For the n8n workflow:
-
-- the retrieval corpus in `Retrieve Support Knowledge` is aligned with [data/faq.csv](data/faq.csv)
-- on n8n Cloud, create a variable named `GROQ_API_KEY` and reference it as `{{$vars.GROQ_API_KEY}}`
-- on self-hosted n8n, provide `GROQ_API_KEY` through the runtime environment
-- reconnect Google Sheets credentials before enabling logging
-
-### 3. Dashboard
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install streamlit pandas
-streamlit run dashboard/app.py
-```
-
-## Deployment
-
-### Backend Status
-
-No backend is running. The n8n Cloud instance that served the webhook is gone, and its address returns 404.
-
-Groq switched off `llama-3.3-70b-versatile` in August 2026. The workflow in [flows/](flows/) is the April 2026 version and still calls that model, so it needs a different model before it can run again.
-
-### Frontend Deployment
-
-Run `npm run build` in `frontend/` and publish `frontend/dist`. The build also reads `search/` and `data/`, so it needs the whole repository.
-
-### n8n Cloud Variables
-
-In n8n Cloud, add:
-
-- `GROQ_API_KEY`
-
-Then reference it in HTTP nodes using:
+The commands below call Groq. Put a key in a file named `.env` in this folder first:
 
 ```text
-Bearer {{$vars.GROQ_API_KEY}}
+GROQ_API_KEY=your_key
 ```
 
-## Data and Retrieval
+```bash
+npm run ask -- "how do i turn on 2fa"
+npm run eval:workflow
+```
 
-The system currently uses a lightweight retrieval layer driven by the support corpus in [data/faq.csv](data/faq.csv), which contains 210 curated FAQ entries across:
+`npm run eval:workflow` uses the saved replies in `evals/results/replies.json`. To ask the models again, delete that file.
 
-- account
-- billing
-- technical
-- general
+To run the demo page, see [frontend/README.md](frontend/README.md).
 
-## Documentation
+## History
 
-- [Architecture](docs/architecture.md)
-- [Prompt Templates](docs/prompts.md)
-- [API Specification](docs/api-spec.md)
-- [Test Cases](docs/test-cases.md)
-
-## Operational Notes
-
-- Auto-resolution should be limited to low-risk, well-grounded support questions.
-- Escalation is the preferred path for billing disputes, emotionally charged interactions, fraud concerns, and low-confidence retrieval outcomes.
-- Secrets should be stored in platform variables or credentials, not hardcoded in workflow nodes.
-- Logging should be reviewed periodically to monitor failure modes, escalation rates, and coverage gaps in the support corpus.
+- **April 2026:** built by the four of us on n8n with Llama 3.3. The workflow is in [flows/n8n-workflow-export.json](flows/n8n-workflow-export.json). It no longer runs: the n8n Cloud instance is gone, and Groq switched off that model for free accounts in August 2026.
+- **December 2026:** updated by Krishna Verma. The search now compares meaning instead of counting shared words. The model calls moved from n8n to Node, went from three to two, and use current models. The test questions, the scoring scripts and the new rules were added. The demo page runs the real search and has no backend.
 
 ## Team
 
@@ -188,11 +86,6 @@ The system currently uses a lightweight retrieval layer driven by the support co
 - [Sambuddha Banerjee](https://github.com/SammyBanner45)
 - [Aniruddha Dwivedi](https://github.com/Aniruddhadwivedi07)
 - [Atharv Bind](https://github.com/atharvbind)
-
-## Links
-
-- Repository: [spy-in-shadows/agentic-customer-support-system](https://github.com/spy-in-shadows/agentic-customer-support-system)
-- Frontend: [agentic-customer-support-system.netlify.app](https://agentic-customer-support-system.netlify.app/)
 
 ## License
 
