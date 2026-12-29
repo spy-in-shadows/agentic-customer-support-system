@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "test": "node --test",
-    "eval:search": "node evals/search.mjs"
+    "eval:search": "node evals/search.mjs",
+    "ask": "node --env-file=.env workflow/ask.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.4.0"
